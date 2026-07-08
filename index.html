@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Местный счетовод</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start; /* Подняли всё повыше */
+            padding-top: 20px;
+            min-height: 100vh;
+            color: #ffffff;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            background: linear-gradient(to bottom, #7ec0ee 0%, #fffacd 40%, #9acd32 70%, #458b00 100%);
+            background-attachment: fixed;
+            transition: filter 0.5s ease, background 1s ease;
+        }
+
+        /* Супер-эффект, когда выполнено ВСЁ */
+        body.mega-triumph {
+            animation: neonGlow 3s infinite alternate;
+        }
+
+        @keyframes neonGlow {
+            0% { box-shadow: inset 0 0 100px rgba(255, 0, 128, 0.3); }
+            50% { box-shadow: inset 0 0 100px rgba(0, 255, 242, 0.4); }
+            100% { box-shadow: inset 0 0 100px rgba(121, 40, 202, 0.3); }
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-top: 10px;
+            margin-bottom: 20px; /* Уменьшили отступ, подняли выше */
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: bold;
+        }
+
+        .main-wrapper {
+            display: flex;
+            background-color: rgba(0, 0, 0, 0.45);
+            padding: 30px;
+            border-radius: 20px;
+            backdrop-filter: blur(8px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            gap: 25px;
+            width: 92%;
+            max-width: 1150px;
+            align-items: stretch;
+            flex-wrap: wrap; /* Чтобы блоки красиво переносились если что */
+        }
+
+        /* Слева: счетчики и фитнес под ними */
+        .left-column {
+            flex: 2.2;
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        /* Справа: бухгалтерия */
+        .finance-section {
+            flex: 0.8;
+            background-color: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-width: 260px;
+        }
+
+        .counters-section {
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* БЛОК ФИТНЕСА */
+        .fitness-section {
+            background-color: rgba(255, 255, 255, 0.08);
+            padding: 20px;
+            border-radius: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.5s ease;
+        }
+
+        /* Эффект уныния для фитнеса при 0 */
+        .fitness-section.sadness {
+            background-color: rgba(20, 20, 20, 0.8) !important;
+            filter: grayscale(100%);
+            border-color: rgba(0, 0, 0, 0.5);
+        }
+
+        /* Сдержанная радость */
+        .fitness-section.joy {
+            box-shadow: 0 0 20px rgba(74, 222, 128, 0.5);
+            border-color: rgba(74, 222, 128, 0.4);
+        }
+
+        .fitness-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            margin-bottom: 15px;
+            letter-spacing: 1px;
+            color: #fffb00;
+            text-align: left;
+        }
+
+        .fitness-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+        .fitness-row:last-child { margin-bottom: 0; }
+
+        .fit-label {
+            font-size: 1.05rem;
+            font-weight: bold;
+            text-align: left;
+        }
+
+        /* Поля ввода для фитнеса */
+        .fit-input {
+            width: 60px;
+            padding: 5px;
+            border-radius: 8px;
+            border: none;
+            text-align: center;
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #1e1b4b;
+        }
+
+        /* Статус-сообщения анимаций */
+        .status-bar {
+            margin-top: 10px;
+            font-weight: bold;
+            font-size: 1rem;
+            text-align: center;
+            min-height: 24px;
+        }
+
+        /* Общие стили строк счетовода */
+        .counter-row {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            gap: 15px;
+        }
+        .counter-row:last-child { margin-bottom: 0; }
+
+        .label-container {
+            width: 280px;
+            display: flex;
+            flex-direction: column;
+            text-align: left;
+        }
+
+        .row-label {
+            font-size: 1.15rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .percent-label {
+            font-size: 0.9rem;
+            color: #fffb00;
+            margin-top: 4px;
+            font-weight: 500;
+        }
+
+        button {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            font-size: 1.3rem;
+            font-weight: bold;
+            border: none;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            min-width: 65px;
+            text-shadow: none;
+        }
+
+        .btn-action {
+            background-color: #4f46e5;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.15);
+        }
+        .btn-action:hover { background-color: #4338ca; transform: translateY(-2px); }
+
+        .btn-reset {
+            background-color: #ef4444;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            min-width: 90px;
+        }
+        .btn-reset:hover { background-color: #dc2626; transform: translateY(-2px); }
+
+        .display-window {
+            background-color: white;
+            color: #1e1b4b;
+            font-size: 1.4rem;
+            font-weight: bold;
+            padding: 8px 0;
+            border-radius: 10px;
+            text-align: center;
+            width: 80px;
+            text-shadow: none;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.15);
+        }
+
+        .finance-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.3);
+            padding-bottom: 8px;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .finance-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.95rem;
+            font-weight: bold;
+            margin-bottom: 12px;
+        }
+
+        .price-input {
+            width: 80px;
+            padding: 6px;
+            border-radius: 8px;
+            border: none;
+            text-align: center;
+            font-size: 1rem;
+            font-weight: bold;
+            color: #1e1b4b;
+        }
+
+        .total-box {
+            font-size: 1.25rem;
+            color: #fffb00;
+            text-align: center;
+            margin-top: 15px;
+            padding: 10px;
+            background: rgba(0,0,0,0.2);
+            border-radius: 10px;
+            font-weight: bold;
+        }
+
+        .btn-global-reset {
+            background-color: #b91c1c;
+            width: 100%;
+            margin-top: 15px;
+            font-size: 0.95rem;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Местный счетовод</h1>
+
+    <div class="main-wrapper">
+        
+        <div class="left-column">
+            
+            <div class="counters-section">
+                <div class="counter-row">
+                    <div class="label-container">
+                        <div class="row-label">ЗВОНКИ</div>
+                    </div>
+                    <button class="btn-action" onclick="adjustValue('clicks1', 1)">+</button>
+                    <div class="display-window" id="clicks1">0</div>
+                    <button class="btn-action" onclick="adjustValue('clicks1', -1)">-</button>
+                    <button class="btn-reset" onclick="clearValue('clicks1')">СБРОС</button>
+                </div>
+
+                <div class="counter-row">
+                    <div class="label-container">
+                        <div class="row-label">ДЕНЬГИ НА ВЕТЕР</div>
+                        <div class="percent-label">Эскалации = <span id="percent2">0.00</span> %</div>
+                    </div>
+                    <button class="btn-action" onclick="adjustValue('clicks2', 1)">+</button>
+                    <div class="display-window" id="clicks2">0</div>
+                    <button class="btn-action" onclick="adjustValue('clicks2', -1)">-</button>
+                    <button class="btn-reset" onclick="clearValue('clicks2')">СБРОС</button>
+                </div>
+
+                <div class="counter-row">
+                    <div class="label-container">
+                        <div class="row-label">ПОПРОСИТЬ МИЛОСТЫНЮ</div>
+                        <div class="percent-label">Запрос оценки = <span id="percent3">0.00</span> %</div>
+                    </div>
+                    <button class="btn-action" onclick="adjustValue('clicks3', 1)">+</button>
+                    <div class="display-window" id="clicks3">0</div>
+                    <button class="btn-action" onclick="adjustValue('clicks3', -1)">-</button>
+                    <button class="btn-reset" onclick="clearValue('clicks3')">СБРОС</button>
+                </div>
+            </div>
+
+            <div id="fitnessBlock" class="fitness-section">
+                <div class="fitness-title">🏋️‍♀️ Качнись на перерыве</div>
+                
+                <div class="fitness-row">
+                    <div class="fit-label">Приседания (раз):</div>
+                    <input type="number" id="fit_squats" class="fit-input" value="0" min="0" oninput="checkFitness()">
+                </div>
+
+                <div class="fitness-row">
+                    <div class="fit-label">Потянись (раз):</div>
+                    <input type="number" id="fit_stretch" class="fit-input" value="0" min="0" oninput="checkFitness()">
+                </div>
+
+                <div class="fitness-row">
+                    <div class="fit-label">Закрой глаза (сек):</div>
+                    <input type="number" id="fit_eyes" class="fit-input" value="0" min="0" oninput="checkFitness()">
+                </div>
+
+                <div id="statusBar" class="status-bar">Введите свои успехи...</div>
+            </div>
+
+        </div>
+
+        <div class="finance-section">
+            <div>
+                <div class="finance-title">Денюжки</div>
+                
+                <div class="finance-row">
+                    <span>Цена звонка:</span>
+                    <input type="number" id="price1" class="price-input" value="0.00" step="0.01" oninput="recalculateEverything()">
+                </div>
+                
+                <div class="finance-row">
+                    <span>Деньги на ветер:</span>
+                    <input type="number" id="price2" class="price-input" value="0.00" step="0.01" oninput="recalculateEverything()">
+                </div>
+            </div>
+            
+            <div>
+                <div class="total-box">
+                    ЗАРАБОТОК: <span id="totalProfit">0.00</span>
+                </div>
+
+                <button class="btn-global-reset" onclick="resetAll()">СБРОСИТЬ ВСЁ</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        function adjustValue(counterId, change) {
+            let element = document.getElementById(counterId);
+            let current = parseInt(element.innerText);
+            if (current + change >= 0) {
+                element.innerText = current + change;
+                recalculateEverything();
+            }
+        }
+
+        function clearValue(counterId) {
+            document.getElementById(counterId).innerText = 0;
+            recalculateEverything();
+        }
+
+        function recalculateEverything() {
+            let clicks1 = parseInt(document.getElementById('clicks1').innerText);
+            let clicks2 = parseInt(document.getElementById('clicks2').innerText);
+
+            let price1 = parseFloat(document.getElementById('price1').value) || 0;
+            let price2 = parseFloat(document.getElementById('price2').value) || 0;
+
+            if (clicks1 > 0) {
+                let pct2 = (clicks2 / clicks1) * 100;
+                let pct3 = (parseInt(document.getElementById('clicks3').innerText) / clicks1) * 100;
+                document.getElementById('percent2').innerText = pct2.toFixed(2);
+                document.getElementById('percent3').innerText = pct3.toFixed(2);
+            } else {
+                document.getElementById('percent2').innerText = "0.00";
+                document.getElementById('percent3').innerText = "0.00";
+            }
+
+            let cleanCalls = clicks1 - clicks2;
+            let total = 0;
+
+            if (cleanCalls >= 0) {
+                total = (cleanCalls * price1) + (clicks2 * price2);
+            } else {
+                total = clicks1 * price2;
+            }
+            
+            document.getElementById('totalProfit').innerText = total.toFixed(2);
+        }
+
+        // ЛОГИКА ФИТНЕС-КОНТРОЛЯ С АНИМАЦИЯМИ
+        function checkFitness() {
+            let squats = parseInt(document.getElementById('fit_squats').value) || 0;
+            let stretch = parseInt(document.getElementById('fit_stretch').value) || 0;
+            let eyes = parseInt(document.getElementById('fit_eyes').value) || 0;
+
+            let block = document.getElementById('fitnessBlock');
+            let statusBar = document.getElementById('statusBar');
+            let body = document.body;
+
+            // Сбрасываем старые классы фитнеса
+            block.classList.remove('sadness', 'joy');
+
+            // 1. Проверяем триггер на "0" (Уныние)
+            if (squats === 0 || stretch === 0 || eyes === 0) {
+                block.classList.add('sadness');
+                statusBar.innerText = "😭 Грусть... Только не 0, мы же старались! Везде должно быть хоть 1";
+            } 
+            // 2. Проверяем триггер на Салют (хотя бы одно значение >= 10)
+            else if (squats >= 10 || stretch >= 10 || eyes >= 10) {
+                statusBar.innerText = "🎉 БУУУМ! Мощный салют! Ты машина!";
+                triggerConfetti();
+            } 
+            // 3. Сдержанная радость (все значения от 1 до 9)
+            else {
+                block.classList.add('joy');
+                statusBar.innerText = "👍 Нормально! Сдержанная радость, продолжаем!";
+            }
+
+            // 4. МЕГА-ЭФФЕКТ: Проверяем, выполнено ли ВСЁ (все поля больше нуля)
+            if (squats > 0 && stretch > 0 && eyes > 0) {
+                body.classList.add('mega-triumph');
+            } else {
+                body.classList.remove('mega-triumph');
+            }
+        }
+
+        // Функция запуска праздничного салюта
+        function triggerConfetti() {
+            confetti({
+                particleCount: 100,
+                spread: 70,
+                origin: { y: 0.6 }
+            });
+        }
+
+        function resetAll() {
+            document.getElementById('clicks1').innerText = 0;
+            document.getElementById('clicks2').innerText = 0;
+            document.getElementById('clicks3').innerText = 0;
+            document.getElementById('fit_squats').value = 0;
+            document.getElementById('fit_stretch').value = 0;
+            document.getElementById('fit_eyes').value = 0;
+            document.body.classList.remove('mega-triumph');
+            checkFitness();
+            recalculateEverything();
+        }
+    </script>
+
+</body>
+</html>
