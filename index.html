@@ -336,7 +336,7 @@
                     <input type="number" id="fit_eyes" class="fit-input" value="0" min="0" oninput="checkFitness()">
                 </div>
 
-                <div id="statusBar" class="status-bar">Введите свои успехи...</div>
+                <div id="statusBar" class="status-bar">Введи успехи своей прокачки...</div>
             </div>
 
         </div>
@@ -360,13 +360,21 @@
                 <div class="total-box">
                     ЗАРАБОТОК: <span id="totalProfit">0.00</span>
                 </div>
-
-                <button class="btn-global-reset" onclick="resetAll()">СБРОСИТЬ ВСЁ</button>
-            </div>
-        </div>
-
+                <button class="btn-reset-all" onclick="resetAll()" style="width: 100%; padding: 12px; background: #c62828; color: white; border: none; border-radius: 6px; font-weight: bold; font-size: 1rem; cursor: pointer; margin-top: 15px; margin-bottom: 5px; text-shadow: 1px 1px 2px rgba(0,0,0,0.5); box-shadow: 0 4px 6px rgba(0,0,0,0.2); transition: background 0.2s;">
+    СБРОСИТЬ ВСЁ
+</button>
+                <!-- Блок Таймера Перерывов с кнопкой Сброса -->
+<div class="timer-section" style="margin-top: 20px; padding-top: 15px; border-top: 1px dashed rgba(255,255,255,0.2); text-align: center;">
+    <!-- Поменяли цвет на бирюзовый #00f0ff, чтобы не сливался с желтым заработком -->
+<span style="font-size: 0.9rem; color: #7096ff; font-weight: 600; display: block; margin-bottom: 8px; text-shadow: 1px 1px 2px #000; letter-spacing: 1px;">⏳ СЛЕДУЮЩИЙ ЧИЛЛ:</span>
+    <div style="display: flex; justify-content: center; align-items: center; gap: 6px; margin-bottom: 10px;">
+        <input type="time" id="breakTime" style="padding: 4px 8px; border-radius: 4px; border: none; font-family: inherit; font-weight: bold; text-align: center; width: 80px;">
+        <button id="startTimerBtn" style="padding: 4px 10px; background: #4caf50; color: white; border: none; border-radius: 4px; font-weight: bold; cursor: pointer; text-shadow: 1px 1px 1px rgba(0,0,0,0.3);">ОК</button>
+        <!-- Новая кнопка сброса таймера -->
+        <button id="clearTimerBtn" style="padding: 4px 8px; background: #f44336; color: white; border: none; border-radius: 4px; font-weight: bold; cursor: pointer; font-size: 0.8rem;" title="Сбросить время">❌</button>
     </div>
-
+    <div id="countdownDisplay" style="font-size: 1.1rem; font-weight: bold; color: #fff; text-shadow: 1px 1px 2px #000; min-height: 24px;">Когда пойдем расслабляться?</div>
+</div>
     <script>
         // Проверка памяти при старте с выводом логов в консоль
         window.addEventListener('DOMContentLoaded', () => {
@@ -448,7 +456,7 @@ function adjustValue(counterId, change) {
             block.classList.remove('sadness', 'joy');
 
             if (squats === 0 && stretch === 0 && eyes === 0) {
-                if (statusBar) statusBar.innerText = "Введите свои успехи...";
+                if (statusBar) statusBar.innerText = "Введи успехи своей прокачки...";
                 body.classList.remove('mega-triumph');
                 return; 
             }
@@ -504,6 +512,64 @@ function adjustValue(counterId, change) {
 
             recalculateEverything();
         }
+        let breakInterval;
+
+// Подгружаем сохраненное время из памяти, если оно там есть
+if (localStorage.getItem('savedBreakTime')) {
+    document.getElementById('breakTime').value = localStorage.getItem('savedBreakTime');
+    startCountdown();
+}
+
+document.getElementById('startTimerBtn').addEventListener('click', () => {
+    const timeValue = document.getElementById('breakTime').value;
+    if (timeValue) {
+        localStorage.setItem('savedBreakTime', timeValue); // сохраняем, чтобы при F5 не слетало!
+        startCountdown();
+    }
+});
+
+function startCountdown() {
+    clearInterval(breakInterval);
+    
+    breakInterval = setInterval(() => {
+        const timeValue = document.getElementById('breakTime').value;
+        if (!timeValue) return clearInterval(breakInterval);
+
+        const now = new Date();
+        const [hours, minutes] = timeValue.split(':');
+        
+        // Создаем объект времени для перерыва на сегодня
+        const breakDate = new Date();
+        breakDate.setHours(parseInt(hours), parseInt(minutes), 0, 0);
+
+        // Если оператор ввел время, которое уже прошло (нажмите кнопку случайно)
+        if (breakDate < now) {
+            document.getElementById('countdownDisplay').innerHTML = "✌ Время пришло! Качнись и завари чаек";
+            clearInterval(breakInterval);
+            return;
+        }
+
+        const diff = breakDate - now; // разница в миллисекундах
+        
+        const h = Math.floor(diff / (1000 * 60 * 60));
+        const m = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+        const s = Math.floor((diff % (1000 * 60)) / 1000);
+
+        // Красиво форматируем вывод
+        let countdownStr = "До чилла: ";
+        if (h > 0) countdownStr += `${h}ч `;
+        countdownStr += `${m}м ${s}с`;
+
+        document.getElementById('countdownDisplay').innerHTML = countdownStr;
+    }, 1000);
+}
+// Логика для кнопки сброса таймера
+document.getElementById('clearTimerBtn').addEventListener('click', () => {
+    clearInterval(breakInterval); // Останавливаем тиканье
+    document.getElementById('breakTime').value = ''; // Очищаем окошко времени
+    document.getElementById('countdownDisplay').innerHTML = "Введите время..."; // Возвращаем стандартный текст
+    localStorage.removeItem('savedBreakTime'); // Удаляем из памяти браузера
+});
     </script>
 </body>
 </html>
