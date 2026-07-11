@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Местный счетовод</title>
+    <link rel="icon" type="image/png" href="narval6.png">
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
     <style>
         body {
@@ -61,7 +62,6 @@
             position: relative;
         }
 
-        /* Анимация всплывашки ачивки */
         .toast-achievement {
             position: absolute;
             top: -60px;
@@ -148,7 +148,6 @@
             justify-content: space-between;
             margin-bottom: 12px;
         }
-        .fitness-row:last-child { margin-bottom: 0; }
 
         .fit-label {
             font-size: 1.05rem;
@@ -181,7 +180,6 @@
             margin-bottom: 20px;
             gap: 15px;
         }
-        .counter-row:last-child { margin-bottom: 0; }
 
         .label-container {
             width: 280px;
@@ -312,13 +310,38 @@
             box-shadow: 0 0 15px rgba(255,202,40,0.25) !important;
             transform: scale(1.03);
         }
+
+        .archive-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            color: white;
+            background: rgba(255,255,255,0.05);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        .archive-table th, .archive-table td {
+            padding: 12px 15px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        .archive-table th {
+            background-color: rgba(79, 70, 229, 0.6);
+            color: #ffeb3b;
+            font-weight: bold;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+        }
     </style>
 </head>
 <body>
 
     <div class="header-container" style="text-align: center; margin-bottom: 20px; position: relative; width: 92%; max-width: 1150px; display: flex; justify-content: center; align-items: center;">
         <h1>Местный счетовод</h1>
-        <button id="toggleViewBtn" style="position: absolute; right: 10px; background: #ffca28; border: none; border-radius: 50%; width: 45px; height: 45px; font-size: 1.5rem; cursor: pointer; box-shadow: 0 4px 10px rgba(255,202,40,0.4); display: flex; align-items: center; justify-content: center; padding: 0; min-width: 45px;" title="Мои Достижения">🏆</button>
+        <div style="position: absolute; right: 10px; display: flex; gap: 10px;">
+            <button id="toggleArchiveBtn" style="background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); border-radius: 50%; width: 45px; height: 45px; font-size: 1.4rem; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0; min-width: 45px; transition: all 0.2s;" title="Архив Смен">📜</button>
+            <button id="toggleViewBtn" style="background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); border-radius: 50%; width: 45px; height: 45px; font-size: 1.4rem; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0; min-width: 45px; transition: all 0.2s;" title="Мои Достижения">🏆</button>
+        </div>
     </div>
 
     <div id="main-calculator-screen" style="width: 100%; display: flex; justify-content: center;">
@@ -402,18 +425,18 @@
                     <div class="total-box">
                         ЗАРАБОТОК: <span id="totalProfit">0.00</span>
                     </div>
-                    <button class="btn-reset-all" onclick="resetAll()" style="width: 100%; padding: 12px; color: white; border: none; border-radius: 6px; font-weight: bold; font-size: 1rem; cursor: pointer; margin-top: 15px; margin-bottom: 5px; text-shadow: 1px 1px 2px rgba(0,0,0,0.5); box-shadow: 0 4px 6px rgba(0,0,0,0.2); transition: background 0.2s;">
+                    <button class="btn-reset-all" onclick="resetAll()" style="width: 100%; padding: 12px; color: white; border: none; border-radius: 6px; font-weight: bold; font-size: 1rem; cursor: pointer; margin-top: 15px; margin-bottom: 5px; box-shadow: 0 4px 6px rgba(0,0,0,0.2);">
                         СБРОСИТЬ ВСЁ
                     </button>
                     
                     <div class="timer-section" style="margin-top: 20px; padding-top: 15px; border-top: 1px dashed rgba(255,255,255,0.2); text-align: center;">
-                        <span style="font-size: 0.9rem; color: #7096ff; font-weight: 600; display: block; margin-bottom: 8px; text-shadow: 1px 1px 2px #000; letter-spacing: 1px;">⏳ СЛЕДУЮЩИЙ ЧИЛЛ:</span>
+                        <span style="font-size: 0.9rem; color: #7096ff; font-weight: 600; display: block; margin-bottom: 8px; letter-spacing: 1px;">⏳ СЛЕДУЮЩИЙ ЧИЛЛ:</span>
                         <div style="display: flex; justify-content: center; align-items: center; gap: 6px; margin-bottom: 10px;">
                             <input type="time" id="breakTime" style="padding: 4px 8px; border-radius: 4px; border: none; font-family: inherit; font-weight: bold; text-align: center; width: 80px;">
-                            <button id="startTimerBtn" style="padding: 4px 10px; background: #4caf50; color: white; border: none; border-radius: 4px; font-weight: bold; cursor: pointer; text-shadow: 1px 1px 1px rgba(0,0,0,0.3);">ОК</button>
+                            <button id="startTimerBtn" style="padding: 4px 10px; background: #4caf50; color: white; border: none; border-radius: 4px; font-weight: bold; cursor: pointer;">ОК</button>
                             <button id="clearTimerBtn" style="padding: 4px 8px; background: #f44336; color: white; border: none; border-radius: 4px; font-weight: bold; cursor: pointer; font-size: 0.8rem;" title="Сбросить время">❌</button>
                         </div>
-                        <div id="countdownDisplay" style="font-size: 1.1rem; font-weight: bold; color: #fff; text-shadow: 1px 1px 2px #000; min-height: 24px;">Когда пойдем расслабляться?</div>
+                        <div id="countdownDisplay" style="font-size: 1.1rem; font-weight: bold; color: #fff; min-height: 24px;">Когда пойдем расслабляться?</div>
                     </div>
                 </div>
             </div>
@@ -424,14 +447,14 @@
     <div id="achievements-screen" style="display: none; width: 92%; max-width: 1150px; background: rgba(0, 0, 0, 0.5); backdrop-filter: blur(10px); border-radius: 20px; padding: 30px; box-shadow: 0 10px 30px rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.2); box-sizing: border-box; margin-top: 10px;">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; border-bottom: 2px solid rgba(255,255,255,0.15); padding-bottom: 15px;">
             <h2 style="color: #ffca28; margin: 0; text-shadow: 2px 2px 4px #000; font-size: 1.8rem; letter-spacing: 1px;">🏆 ЗАЛ СЛАВЫ ОПЕРАТОРА</h2>
-            <button id="backToCalcBtn" style="padding: 10px 20px; background: #4f46e5; color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 1rem; box-shadow: 0 4px 6px rgba(0,0,0,0.2);">🔙 Назад к работе</button>
+            <button onclick="showScreen('main-calculator-screen')" style="padding: 10px 20px; background: #4f46e5; color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 1rem; box-shadow: 0 4px 6px rgba(0,0,0,0.2); min-width: auto;">🔙 Назад к работе</button>
         </div>
 
         <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 20px;">
             <div id="ach-jadina" class="ach-card locked">
                 <div style="font-size: 2.8rem; margin-bottom: 10px;">📉</div>
                 <div style="font-weight: bold; color: #fff; margin-bottom: 5px; font-size: 1.1rem;">Жадина</div>
-                <div style="font-size: 0.85rem; color: #ccc;">Эскалации меньше 10% за текущую смену</div>
+                <div style="font-size: 0.85rem; color: #ccc;">% Эскалаций меньше 10% за смену</div>
             </div>
             <div id="ach-poproshajka" class="ach-card locked">
                 <div style="font-size: 2.8rem; margin-bottom: 10px;">👑</div>
@@ -471,36 +494,68 @@
         </div>
     </div>
 
+    <div id="archive-screen" style="display: none; width: 92%; max-width: 1150px; background: rgba(0, 0, 0, 0.5); backdrop-filter: blur(10px); border-radius: 20px; padding: 30px; box-shadow: 0 10px 30px rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.2); box-sizing: border-box; margin-top: 10px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; border-bottom: 2px solid rgba(255,255,255,0.15); padding-bottom: 15px;">
+            <h2 style="color: #6366f1; margin: 0; text-shadow: 2px 2px 4px #000; font-size: 1.8rem; letter-spacing: 1px;">📜 АРХИВ ПРОШЛЫХ СМЕН</h2>
+            <div style="display: flex; gap: 10px;">
+                <button onclick="clearArchive()" style="padding: 10px 15px; background: #ef4444; color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 0.9rem; min-width: auto;">🗑️ Очистить архив</button>
+                <button onclick="showScreen('main-calculator-screen')" style="padding: 10px 20px; background: #4f46e5; color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 1rem; box-shadow: 0 4px 6px rgba(0,0,0,0.2); min-width: auto;">🔙 Назад к работе</button>
+            </div>
+        </div>
+        
+        <div style="max-height: 450px; overflow-y: auto;">
+            <table class="archive-table">
+                <thead>
+                    <tr>
+                        <th>Дата</th>
+                        <th>Звонки</th>
+                        <th>Эскалации</th>
+                        <th>Оценки</th>
+                        <th>Заработок (p.)</th>
+                    </tr>
+                </thead>
+                <tbody id="archiveTableBody">
+                </tbody>
+            </table>
+        </div>
+    </div>
+
     <script>
-        // Переменная для подсчета поставленных таймеров
         let timersCreatedCount = parseInt(localStorage.getItem('timersCreatedCount')) || 0;
 
-        // Переключение экранов
-        document.getElementById('toggleViewBtn').addEventListener('click', () => {
+        function showScreen(screenId) {
             document.getElementById('main-calculator-screen').style.display = 'none';
-            document.getElementById('achievements-screen').style.display = 'block';
-            checkAchievements(); 
-        });
-
-        document.getElementById('backToCalcBtn').addEventListener('click', () => {
-            document.getElementById('main-calculator-screen').style.display = 'flex';
             document.getElementById('achievements-screen').style.display = 'none';
-        });
-
-        // Загрузка сохраненных значений при старте страницы
-        window.addEventListener('DOMContentLoaded', () => {
-            let val1 = localStorage.getItem('savedClicks1');
-            let val2 = localStorage.getItem('savedClicks2');
-            let val3 = localStorage.getItem('savedClicks3');
-
-            if (val1 !== null && val1 !== undefined) document.getElementById('clicks1').innerText = val1;
-            if (val2 !== null && val2 !== undefined) document.getElementById('clicks2').innerText = val2;
-            if (val3 !== null && val3 !== undefined) document.getElementById('clicks3').innerText = val3;
+            document.getElementById('archive-screen').style.display = 'none';
             
+            if(screenId === 'main-calculator-screen') {
+                document.getElementById(screenId).style.display = 'flex';
+            } else {
+                document.getElementById(screenId).style.display = 'block';
+            }
+
+            if(screenId === 'achievements-screen') checkAchievements();
+            if(screenId === 'archive-screen') renderArchive();
+        }
+
+        document.getElementById('toggleViewBtn').addEventListener('click', () => showScreen('achievements-screen'));
+        document.getElementById('toggleArchiveBtn').addEventListener('click', () => showScreen('archive-screen'));
+
+        window.addEventListener('DOMContentLoaded', () => {
+            let val1 = localStorage.getItem('savedClicks1') || "0";
+            let val2 = localStorage.getItem('savedClicks2') || "0";
+            let val3 = localStorage.getItem('savedClicks3') || "0";
+
+            document.getElementById('clicks1').innerText = val1;
+            document.getElementById('clicks2').innerText = val2;
+            document.getElementById('clicks3').innerText = val3;
+            
+            document.getElementById('price1').value = localStorage.getItem('savedPrice1') || "0.00";
+            document.getElementById('price2').value = localStorage.getItem('savedPrice2') || "0.00";
+
             recalculateEverything();
         });
 
-        // Изменение счетчиков звонков
         function adjustValue(counterId, change) {
             let element = document.getElementById(counterId);
             let current = parseInt(element.innerText) || 0;
@@ -512,13 +567,9 @@
 
         function clearValue(counterId) {
             document.getElementById(counterId).innerText = 0;
-            if (counterId === 'clicks1') localStorage.removeItem('savedClicks1');
-            if (counterId === 'clicks2') localStorage.removeItem('savedClicks2');
-            if (counterId === 'clicks3') localStorage.removeItem('savedClicks3');
             recalculateEverything();
         }
 
-        // Пересчет экономики
         function recalculateEverything() {
             let clicks1 = parseInt(document.getElementById('clicks1').innerText) || 0;
             let clicks2 = parseInt(document.getElementById('clicks2').innerText) || 0;
@@ -527,9 +578,12 @@
             let price1 = parseFloat(document.getElementById('price1').value) || 0;
             let price2 = parseFloat(document.getElementById('price2').value) || 0;
 
+            let pct2 = 0;
+            let pct3 = 0;
+
             if (clicks1 > 0) {
-                let pct2 = (clicks2 / clicks1) * 100;
-                let pct3 = (clicks3 / clicks1) * 100;
+                pct2 = (clicks2 / clicks1) * 100;
+                pct3 = (clicks3 / clicks1) * 100;
                 document.getElementById('percent2').innerText = pct2.toFixed(2);
                 document.getElementById('percent3').innerText = pct3.toFixed(2);
             } else {
@@ -551,11 +605,12 @@
             localStorage.setItem('savedClicks1', clicks1);
             localStorage.setItem('savedClicks2', clicks2);
             localStorage.setItem('savedClicks3', clicks3);
+            localStorage.setItem('savedPrice1', document.getElementById('price1').value);
+            localStorage.setItem('savedPrice2', document.getElementById('price2').value);
 
             checkAchievements();
         }
 
-        // Логика блока Фитнеса
         function checkFitness() {
             let squats = parseInt(document.getElementById('fit_squats').value) || 0;
             let stretch = parseInt(document.getElementById('fit_stretch').value) || 0;
@@ -566,7 +621,6 @@
             let body = document.body;
 
             if (!block) return;
-
             block.className = 'fitness-section';
 
             if (squats === 0 && stretch === 0 && eyes === 0) {
@@ -587,7 +641,7 @@
             } 
             else {
                 block.classList.add('joy');
-                if (statusBar) statusBar.innerText = "👍 Нормально! Сдержанная радость, продолжаем!";
+                if (statusBar) statusBar.innerText = "👍  Нормально! Сдержанная радость, продолжаем!";
             }
 
             if (squats > 0 && stretch > 0 && eyes > 0) {
@@ -605,14 +659,12 @@
             }
         }
 
-        // Функция показа анимации ачивки на главном экране
         function showAchievementToast(title) {
             let toast = document.getElementById('achToast');
             if (!toast) return;
             
             toast.innerText = `🏆 Открыта ачивка: ${title}!`;
             toast.classList.add('show');
-            
             triggerConfetti();
 
             setTimeout(() => {
@@ -620,7 +672,6 @@
             }, 4000);
         }
 
-        // Проверка ачивок (с вечным сохранением)
         function checkAchievements() {
             let clicks1 = parseInt(document.getElementById('clicks1').innerText) || 0;
             let clicks2 = parseInt(document.getElementById('clicks2').innerText) || 0;
@@ -630,47 +681,28 @@
             let stretch = parseInt(document.getElementById('fit_stretch').value) || 0;
             let eyes = parseInt(document.getElementById('fit_eyes').value) || 0;
 
-            // 1. Жадина (< 10% эскалаций, если звонки были)
             let pct2 = clicks1 > 0 ? (clicks2 / clicks1) * 100 : 100;
             evaluateAchievement('ach-jadina', (clicks1 > 0 && pct2 < 10), 'Жадина');
-
-            // 2. Попрошайка 80 lvl (Оценки >= 15)
             evaluateAchievement('ach-poproshajka', (clicks3 >= 15), 'Попрошайка 80 lvl');
-
-            // 3. Местный укротитель (Звонки >= 110)
             evaluateAchievement('ach-ukrotitel', (clicks1 >= 110), 'Местный укротитель');
-
-            // 4. Герой среди героев (Звонки >= 170)
             evaluateAchievement('ach-geroy', (clicks1 >= 170), 'Герой среди героев');
-
-            // 5. Выживший (Звонки >= 200)
             evaluateAchievement('ach-survived', (clicks1 >= 200), 'Выживший');
-
-            // 6. Тиканье часиков (Хотя бы 1 таймер заведен)
             evaluateAchievement('ach-chill1', (timersCreatedCount >= 1), 'Тиканье часиков');
-
-            // 7. Партизан на линии (5 таймеров)
             evaluateAchievement('ach-chill5', (timersCreatedCount >= 5), 'Партизан на линии');
-
-            // 8. Восстание из кресла (сделано хоть что-то в фитнесе)
             evaluateAchievement('ach-sport1', (squats > 0 || stretch > 0 || eyes > 0), 'Восстание из кресла');
         }
 
-        // Новая логика: если ачивка сохранена ИЛИ условия выполнены прямо сейчас -> она горит
         function evaluateAchievement(id, conditionMet, title) {
             let card = document.getElementById(id);
             if (!card) return;
 
-            // Проверяем, была ли она открыта когда-либо ранее
             let isPermanentlyUnlocked = localStorage.getItem('perm_' + id) === 'true';
 
             if (isPermanentlyUnlocked || conditionMet) {
-                // Если она горит впервые за текущую сессию работы с кодом, выдаем анимацию на экран
                 if (!isPermanentlyUnlocked && conditionMet) {
                     localStorage.setItem('perm_' + id, 'true');
                     showAchievementToast(title);
                 }
-                
                 card.classList.remove('locked');
                 card.classList.add('unlocked');
             } else {
@@ -679,7 +711,6 @@
             }
         }
 
-        // Таймер перерывов
         let breakInterval;
 
         if (localStorage.getItem('savedBreakTime')) {
@@ -691,17 +722,14 @@
             const timeValue = document.getElementById('breakTime').value;
             if (timeValue) {
                 localStorage.setItem('savedBreakTime', timeValue);
-                
                 timersCreatedCount++;
                 localStorage.setItem('timersCreatedCount', timersCreatedCount);
-
                 startCountdown();
             }
         });
 
         function startCountdown() {
             clearInterval(breakInterval);
-            
             function updateTimer() {
                 const timeValue = document.getElementById('breakTime').value;
                 if (!timeValue) {
@@ -711,7 +739,6 @@
 
                 const now = new Date();
                 const [hours, minutes] = timeValue.split(':');
-                
                 const breakDate = new Date();
                 breakDate.setHours(parseInt(hours), parseInt(minutes), 0, 0);
 
@@ -722,7 +749,6 @@
                 }
 
                 const diff = breakDate - now;
-                
                 const h = Math.floor(diff / (1000 * 60 * 60));
                 const m = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
                 const s = Math.floor((diff % (1000 * 60)) / 1000);
@@ -730,7 +756,6 @@
                 let countdownStr = "До чилла: ";
                 if (h > 0) countdownStr += `${h}ч `;
                 countdownStr += `${m}м ${s}с`;
-
                 document.getElementById('countdownDisplay').innerHTML = countdownStr;
             }
 
@@ -746,9 +771,30 @@
             localStorage.removeItem('savedBreakTime');
         });
 
-        // Сброс текущей смены (АЧИВКИ БОЛЬШЕ НЕ СБРАСЫВАЮТСЯ!)
         function resetAll() {
-            // Удаляем только оперативную информацию смены
+            let clicks1 = parseInt(document.getElementById('clicks1').innerText) || 0;
+            let profit = document.getElementById('totalProfit').innerText;
+
+            if (clicks1 > 0) {
+                let saveToArchive = confirm(`Завершить смену и сохранить её результаты в архив?\nПринято звонков: ${clicks1}\nЗаработано: ${profit} p`);
+                
+                if (saveToArchive) {
+                    let archive = JSON.parse(localStorage.getItem('shiftsArchive')) || [];
+                    let currentDate = new Date().toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric' });
+                    
+                    let newShift = {
+                        date: currentDate,
+                        calls: clicks1,
+                        escalations: document.getElementById('clicks2').innerText + ` (${document.getElementById('percent2').innerText}%)`,
+                        ratings: document.getElementById('clicks3').innerText + ` (${document.getElementById('percent3').innerText}%)`,
+                        profit: profit
+                    };
+                    
+                    archive.unshift(newShift);
+                    localStorage.setItem('shiftsArchive', JSON.stringify(archive));
+                }
+            }
+
             localStorage.removeItem('savedClicks1');
             localStorage.removeItem('savedClicks2');
             localStorage.removeItem('savedClicks3');
@@ -762,16 +808,40 @@
             document.getElementById('fit_eyes').value = 0;
             
             document.body.classList.remove('mega-triumph');
-            
-            let fitnessBlock = document.getElementById('fitnessBlock');
-            if (fitnessBlock) {
-                fitnessBlock.className = 'fitness-section';
-            }
-            if (document.getElementById('statusBar')) {
-                document.getElementById('statusBar').innerText = "Введи успехи своей прокачки...";
-            }
+            if (document.getElementById('fitnessBlock')) document.getElementById('fitnessBlock').className = 'fitness-section';
+            if (document.getElementById('statusBar')) document.getElementById('statusBar').innerText = "Введи успехи своей прокачки...";
 
             recalculateEverything();
+        }
+
+        function renderArchive() {
+            let archive = JSON.parse(localStorage.getItem('shiftsArchive')) || [];
+            let tbody = document.getElementById('archiveTableBody');
+            tbody.innerHTML = '';
+
+            if (archive.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" style="color: #aaa; font-style: italic;">Архив пока пуст. Заверши смену кнопкой «Сбросить всё», чтобы сохранить данные!</td></tr>`;
+                return;
+            }
+
+            archive.forEach(shift => {
+                let row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${shift.date}</td>
+                    <td style="font-weight: bold; color: #ffeb3b;">${shift.calls}</td>
+                    <td>${shift.escalations}</td>
+                    <td>${shift.ratings}</td>
+                    <td style="font-weight: bold; color: #4ade80;">${shift.profit}</td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function clearArchive() {
+            if (confirm('Вы уверены, что хотите навсегда очистить всю историю смен в архиве?')) {
+                localStorage.removeItem('shiftsArchive');
+                renderArchive();
+            }
         }
     </script>
 </body>
